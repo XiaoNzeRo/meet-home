@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.jxufe.nzy.lease.web.app.mapper.PaymentTypeMapper">
+
+    <select id="getListByRoomId" resultType="com.jxufe.nzy.lease.model.entity.PaymentType">
+        select pt.id,
+               pt.name,
+               pt.pay_month_count,
+               pt.additional_info
+        from payment_type pt
+                 left join room_payment_type rpt
+                           on rpt.is_deleted = 0 and rpt.room_id = #{id}
+        where pt.is_deleted = 0
+          and pt.id = rpt.payment_type_id
+    </select>
+    <select id="selectPaymentTypeNameById" resultType="java.lang.String">
+        select
+            name
+        from payment_type
+        where is_deleted = 0 and id = #{paymentTypeId}
+    </select>
+    <select id="selectRagListByRoomId" resultType="com.jxufe.nzy.lease.model.ai.RagRoomPaymentTypeVo">
+        select
+            pt.name paymentTypeName,
+            pt.pay_month_count count,
+            pt.additional_info
+        from payment_type pt left join room_payment_type rpt on rpt.is_deleted = 0 and rpt.room_id = #{id}
+        where pt.is_deleted = 0 and pt.id = rpt.payment_type_id
+    </select>
+</mapper>

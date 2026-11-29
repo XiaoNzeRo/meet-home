@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.jxufe.nzy.lease.web.admin.mapper.RepairCategoryMapper">
+
+    <select id="listEnabledCategories" resultType="com.jxufe.nzy.lease.model.entity.RepairCategory">
+        SELECT
+            id,
+            parent_id,
+            name,
+            sort,
+            is_enabled
+        FROM repair_category
+        WHERE is_deleted = 0
+          AND is_enabled = 1
+        ORDER BY parent_id ASC, sort ASC, id ASC
+    </select>
+
+    <select id="listAllCategories" resultType="com.jxufe.nzy.lease.model.entity.RepairCategory">
+        SELECT
+            id,
+            parent_id,
+            name,
+            sort,
+            is_enabled
+        FROM repair_category
+        WHERE is_deleted = 0
+        ORDER BY parent_id ASC, sort ASC, id ASC
+    </select>
+
+    <select id="listEnabledSecondLevelWithParent"
+            resultType="com.jxufe.nzy.lease.web.admin.vo.repair.RepairCategoryCandidateVo">
+        SELECT
+            c.id AS id,
+            c.parent_id AS parentId,
+            c.name AS name,
+            p.name AS parentName
+        FROM repair_category c
+        INNER JOIN repair_category p
+            ON p.id = c.parent_id
+            AND p.is_deleted = 0
+            AND p.is_enabled = 1
+        WHERE c.is_deleted = 0
+          AND c.is_enabled = 1
+          AND c.parent_id IS NOT NULL
+          AND c.parent_id != 0
+        ORDER BY c.parent_id ASC, c.sort ASC, c.id ASC
+    </select>
+</mapper>

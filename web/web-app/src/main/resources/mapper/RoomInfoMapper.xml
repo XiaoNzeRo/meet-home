@@ -1,0 +1,182 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.jxufe.nzy.lease.web.app.mapper.RoomInfoMapper">
+
+    <resultMap id="pageRoomItemVoMap"
+               type="com.jxufe.nzy.lease.web.app.vo.room.RoomItemVo" autoMapping="true">
+        <id column="id" property="id"></id>
+        <association property="apartmentInfo"
+                     javaType="com.jxufe.nzy.lease.model.entity.ApartmentInfo" autoMapping="true">
+
+        </association>
+        <collection property="graphVoList"
+                    ofType="com.jxufe.nzy.lease.web.app.vo.graph.GraphVo"
+                    select="selectGraphVoListByRoomId" column="id">
+
+        </collection>
+        <collection property="labelInfoList"
+                    ofType="com.jxufe.nzy.lease.model.entity.LabelInfo"
+                    select="selectLabelInfoListByRoomId" column="id">
+
+        </collection>
+    </resultMap>
+
+    <select id="pageRoomItemVo" resultMap="pageRoomItemVoMap">
+        select ri.id,
+        ri.room_number,
+        ri.rent,
+        ai.id,
+        ai.name,
+        ai.introduction,
+        ai.district_id,
+        ai.district_name,
+        ai.city_id,
+        ai.city_name,
+        ai.province_id,
+        ai.province_name,
+        ai.address_detail,
+        ai.latitude,
+        ai.longitude,
+        ai.phone,
+        ai.is_release
+        from room_info ri
+        left join apartment_info ai on ai.is_deleted = 0 and ri.apartment_id = ai.id
+        <where>
+            ri.is_deleted = 0
+            and ri.is_release = 1
+            and ri.id not in (select la.room_id
+                                from lease_agreement la
+                                where la.is_deleted = 0 and la.status in (2, 5, 7, 9))
+            <if test="queryVo.provinceId != null">
+                and ai.province_id = #{queryVo.provinceId}
+            </if>
+            <if test="queryVo.cityId != null">
+                and ai.city_id = #{queryVo.cityId}
+            </if>
+            <if test="queryVo.districtId != null">
+                and ai.district_id = #{queryVo.districtId}
+            </if>
+            <if test="queryVo.minRent != null and queryVo.maxRent != null">
+                and (ri.rent &gt;= #{queryVo.minRent} and ri.rent &lt;= #{queryVo.maxRent})
+            </if>
+            <if test="queryVo.paymentTypeId != null">
+                and ri.id in (
+                select rpt.room_id
+                from room_payment_type rpt
+                where rpt.is_deleted = 0 and rpt.payment_type_id = #{queryVo.paymentTypeId}
+                )
+            </if>
+        </where>
+        <if test="queryVo.orderType != null and (queryVo.orderType == 'desc'
+                    or queryVo.orderType == 'asc')">
+            order by ri.rent ${queryVo.orderType}
+        </if>
+    </select>
+
+    <select id="selectRoomItemVoByIds" resultMap="pageRoomItemVoMap">
+        select ri.id,
+               ri.room_number,
+               ri.rent,
+               ai.id,
+               ai.name,
+               ai.introduction,
+               ai.district_id,
+               ai.district_name,
+               ai.city_id,
+               ai.city_name,
+               ai.province_id,
+               ai.province_name,
+               ai.address_detail,
+               ai.latitude,
+               ai.longitude,
+               ai.phone,
+               ai.is_release
+        from room_info ri
+                 left join apartment_info ai on ai.is_deleted = 0 and ri.apartment_id = ai.id
+        where ri.is_deleted = 0
+          and ri.is_release = 1
+          and ri.id not in (select la.room_id
+                            from lease_agreement la
+                            where la.is_deleted = 0 and la.status in (2, 5, 7, 9))
+          and ri.id in
+          <foreach collection="ids" item="id" open="(" separator="," close=")">
+              #{id}
+          </foreach>
+        order by field(ri.id,
+          <foreach collection="ids" item="id" separator=",">
+              #{id}
+          </foreach>
+        )
+    </select>
+
+    <select id="selectGraphVoListByRoomId" resultType="com.jxufe.nzy.lease.web.app.vo.graph.GraphVo">
+        select id,
+               name,
+               url
+        from graph_info
+        where is_deleted = 0
+          and item_id = #{id}
+          and item_type = 2
+    </select>
+
+    <select id="selectLabelInfoListByRoomId" resultType="com.jxufe.nzy.lease.model.entity.LabelInfo">
+        select li.id,
+               li.type,
+               li.name
+        from label_info li
+                 left join room_label rl on rl.is_deleted = 0 and rl.room_id = #{id}
+        where li.is_deleted = 0
+          and li.id = rl.label_id
+    </select>
+
+    <select id="selectMinRentByApartmentId" resultType="java.math.BigDecimal">
+        select min(ri.rent) minRent
+        from room_info ri
+        where ri.is_deleted = 0
+          and ri.is_release = 1
+          and ri.apartment_id = #{apartmentId}
+    </select>
+
+    <select id="pageItemByApartmentId" resultMap="pageRoomItemVoMap">
+        select ri.id,
+               ri.room_number,
+               ri.rent,
+               ai.id,
+               ai.name,
+               ai.introduction,
+               ai.district_id,
+               ai.district_name,
+               ai.city_id,
+               ai.city_name,
+               ai.province_id,
+               ai.province_name,
+               ai.address_detail,
+               ai.latitude,
+               ai.longitude,
+               ai.phone,
+               ai.is_release
+        from room_info ri
+                 left join apartment_info ai on ai.is_deleted = 0 and ri.apartment_id = ai.id
+        where ri.is_deleted = 0
+          and ri.is_release = 1
+          and ri.id not in (select la.room_id
+                            from lease_agreement la
+                            where la.is_deleted = 0
+                              and la.status in (2, 5, 7, 9))
+          and ai.id = #{id}
+    </select>
+    <select id="selectRoomNumberById" resultType="java.lang.String">
+        select
+            room_number
+        from room_info
+        where is_deleted = 0 and id = #{roomId}
+    </select>
+    <select id="selectRoomIds" resultType="java.lang.Long">
+        select ri.id
+        from room_info ri
+        where ri.is_deleted = 0 and ri.is_release = 1
+    </select>
+
+</mapper>

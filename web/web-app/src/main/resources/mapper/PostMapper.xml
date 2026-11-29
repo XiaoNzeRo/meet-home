@@ -1,0 +1,104 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.jxufe.nzy.lease.web.app.mapper.PostMapper">
+
+    <resultMap id="PostItemVoMap" type="com.jxufe.nzy.lease.web.app.vo.post.PostItemVo">
+        <id column="id" property="id"/>
+        <result column="userId" property="userId"/>
+        <result column="userNickname" property="userNickname"/>
+        <result column="userAvatar" property="userAvatar"/>
+        <result column="title" property="title"/>
+        <result column="content" property="content"/>
+        <result column="imageUrls" property="imageUrls"
+                typeHandler="com.jxufe.nzy.lease.common.mybatisplus.handler.JsonStringListTypeHandler"/>
+        <result column="likeCount" property="likeCount"/>
+        <result column="commentCount" property="commentCount"/>
+        <result column="viewCount" property="viewCount"/>
+        <result column="status" property="status"/>
+        <result column="createTime" property="createTime"/>
+        <result column="isLiked" property="isLiked"/>
+    </resultMap>
+
+    <resultMap id="PostDetailVoMap" type="com.jxufe.nzy.lease.web.app.vo.post.PostDetailVo">
+        <id column="id" property="id"/>
+        <result column="userId" property="userId"/>
+        <result column="userNickname" property="userNickname"/>
+        <result column="userAvatar" property="userAvatar"/>
+        <result column="title" property="title"/>
+        <result column="content" property="content"/>
+        <result column="imageUrls" property="imageUrls"
+                typeHandler="com.jxufe.nzy.lease.common.mybatisplus.handler.JsonStringListTypeHandler"/>
+        <result column="likeCount" property="likeCount"/>
+        <result column="commentCount" property="commentCount"/>
+        <result column="viewCount" property="viewCount"/>
+        <result column="status" property="status"/>
+        <result column="createTime" property="createTime"/>
+        <result column="isLiked" property="isLiked"/>
+        <result column="isOwner" property="isOwner"/>
+    </resultMap>
+
+    <!-- 分页查询帖子列表 -->
+    <select id="pagePostItemVo" resultMap="PostItemVoMap">
+        SELECT
+            p.id,
+            p.user_id AS userId,
+            u.nickname AS userNickname,
+            u.avatar_url AS userAvatar,
+            p.title,
+            p.content,
+            p.image_urls AS imageUrls,
+            p.like_count AS likeCount,
+            p.comment_count AS commentCount,
+            p.view_count AS viewCount,
+            p.status AS status,
+            p.create_time AS createTime,
+            CASE WHEN pl.id IS NOT NULL THEN TRUE ELSE FALSE END AS isLiked
+        FROM
+            post p
+        LEFT JOIN user_info u ON p.user_id = u.id
+        LEFT JOIN post_like pl ON p.id = pl.post_id AND pl.user_id = #{currentUserId} AND pl.is_deleted = 0
+        WHERE
+            p.is_deleted = 0
+            AND (p.status = 0 OR (p.status = 2 AND p.user_id = #{currentUserId}))
+            <if test="queryVo.userId != null">
+                AND p.user_id = #{queryVo.userId}
+            </if>
+        <choose>
+            <when test="queryVo.sortType == 'hot'">
+                ORDER BY (p.like_count * 2 + p.comment_count * 3 + p.view_count * 0.1) DESC, p.create_time DESC
+            </when>
+            <otherwise>
+                ORDER BY p.create_time DESC
+            </otherwise>
+        </choose>
+    </select>
+
+    <!-- 根据ID查询帖子详情 -->
+    <select id="selectDetailById" resultMap="PostDetailVoMap">
+        SELECT
+            p.id,
+            p.user_id AS userId,
+            u.nickname AS userNickname,
+            u.avatar_url AS userAvatar,
+            p.title,
+            p.content,
+            p.image_urls AS imageUrls,
+            p.like_count AS likeCount,
+            p.comment_count AS commentCount,
+            p.view_count AS viewCount,
+            p.status AS status,
+            p.create_time AS createTime,
+            CASE WHEN pl.id IS NOT NULL THEN TRUE ELSE FALSE END AS isLiked,
+            CASE WHEN p.user_id = #{currentUserId} THEN TRUE ELSE FALSE END AS isOwner
+        FROM
+            post p
+        LEFT JOIN user_info u ON p.user_id = u.id
+        LEFT JOIN post_like pl ON p.id = pl.post_id AND pl.user_id = #{currentUserId} AND pl.is_deleted = 0
+        WHERE
+            p.id = #{id}
+            AND p.is_deleted = 0
+            AND (p.status = 0 OR (p.status = 2 AND p.user_id = #{currentUserId}))
+    </select>
+
+</mapper>
+

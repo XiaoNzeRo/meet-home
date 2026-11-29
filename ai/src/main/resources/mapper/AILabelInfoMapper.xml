@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.jxufe.nzy.lease.ai.mapper.AILabelInfoMapper">
+
+    <select id="selectRagListByRoomId" resultType="com.jxufe.nzy.lease.model.ai.RagRoomLabelVo">
+        select li.name labelName
+        from label_info li left join room_label rl on rl.is_deleted = 0 and rl.room_id = #{id}
+        where li.is_deleted = 0 and li.id = rl.label_id
+    </select>
+</mapper>

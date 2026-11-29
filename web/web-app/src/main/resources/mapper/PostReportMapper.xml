@@ -1,0 +1,100 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.jxufe.nzy.lease.web.app.mapper.PostReportMapper">
+
+    <resultMap id="PostReportRecordItemVoMap" type="com.jxufe.nzy.lease.web.app.vo.post.PostReportRecordItemVo">
+        <id column="id" property="id"/>
+        <result column="postId" property="postId"/>
+        <result column="postTitle" property="postTitle"/>
+        <result column="reason" property="reason"/>
+        <result column="status" property="status"/>
+        <result column="statusName" property="statusName"/>
+        <result column="postStatus" property="postStatus"/>
+        <result column="postStatusName" property="postStatusName"/>
+        <result column="handleRemark" property="handleRemark"/>
+        <result column="handleTime" property="handleTime"/>
+        <result column="createTime" property="createTime"/>
+    </resultMap>
+
+    <resultMap id="PostReportRecordDetailVoMap" type="com.jxufe.nzy.lease.web.app.vo.post.PostReportRecordDetailVo">
+        <id column="id" property="id"/>
+        <result column="postId" property="postId"/>
+        <result column="postTitle" property="postTitle"/>
+        <result column="postContent" property="postContent"/>
+        <result column="postImageUrls" property="postImageUrls"
+                typeHandler="com.jxufe.nzy.lease.common.mybatisplus.handler.JsonStringListTypeHandler"/>
+        <result column="postStatus" property="postStatus"/>
+        <result column="postStatusName" property="postStatusName"/>
+        <result column="reason" property="reason"/>
+        <result column="status" property="status"/>
+        <result column="statusName" property="statusName"/>
+        <result column="handleRemark" property="handleRemark"/>
+        <result column="handleTime" property="handleTime"/>
+        <result column="createTime" property="createTime"/>
+    </resultMap>
+
+    <sql id="PostReportStatusNameCase">
+        CASE pr.status
+            WHEN 0 THEN '待处理'
+            WHEN 1 THEN '举报成功'
+            WHEN 2 THEN '举报未通过'
+            ELSE '未知状态'
+            END
+    </sql>
+
+    <sql id="PostStatusNameCase">
+        CASE p.status
+            WHEN 0 THEN '正常'
+            WHEN 1 THEN '已删除'
+            WHEN 2 THEN '已封禁'
+            ELSE '未知状态'
+            END
+    </sql>
+
+    <select id="pageMyReport" resultMap="PostReportRecordItemVoMap">
+        SELECT
+            pr.id,
+            pr.post_id AS postId,
+            COALESCE(NULLIF(p.title, ''), CONCAT('帖子#', pr.post_id)) AS postTitle,
+            pr.reason,
+            pr.status,
+            <include refid="PostReportStatusNameCase"/> AS statusName,
+            p.status AS postStatus,
+            <include refid="PostStatusNameCase"/> AS postStatusName,
+            pr.handle_remark AS handleRemark,
+            pr.handle_time AS handleTime,
+            pr.create_time AS createTime
+        FROM post_report pr
+                 LEFT JOIN post p ON p.id = pr.post_id AND p.is_deleted = 0
+        <where>
+            pr.is_deleted = 0
+            AND pr.reporter_id = #{userId}
+            <if test="queryVo != null and queryVo.status != null">
+                AND pr.status = #{queryVo.status}
+            </if>
+        </where>
+        ORDER BY pr.create_time DESC
+    </select>
+
+    <select id="selectMyReportDetail" resultMap="PostReportRecordDetailVoMap">
+        SELECT
+            pr.id,
+            pr.post_id AS postId,
+            COALESCE(NULLIF(p.title, ''), CONCAT('帖子#', pr.post_id)) AS postTitle,
+            p.content AS postContent,
+            p.image_urls AS postImageUrls,
+            p.status AS postStatus,
+            <include refid="PostStatusNameCase"/> AS postStatusName,
+            pr.reason,
+            pr.status,
+            <include refid="PostReportStatusNameCase"/> AS statusName,
+            pr.handle_remark AS handleRemark,
+            pr.handle_time AS handleTime,
+            pr.create_time AS createTime
+        FROM post_report pr
+                 LEFT JOIN post p ON p.id = pr.post_id AND p.is_deleted = 0
+        WHERE pr.is_deleted = 0
+          AND pr.id = #{id}
+          AND pr.reporter_id = #{userId}
+    </select>
+</mapper>

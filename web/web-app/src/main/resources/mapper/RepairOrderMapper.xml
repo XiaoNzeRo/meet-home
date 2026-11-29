@@ -1,0 +1,115 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.jxufe.nzy.lease.web.app.mapper.RepairOrderMapper">
+
+    <resultMap id="RepairOrderItemVoMap" type="com.jxufe.nzy.lease.web.app.vo.repair.RepairOrderItemVo" autoMapping="true">
+        <id property="id" column="id"></id>
+        <result property="categoryName" column="categoryName"></result>
+        <result property="apartmentName" column="apartmentName"></result>
+        <result property="roomNumber" column="roomNumber"></result>
+        <result property="coverUrl" column="coverUrl"></result>
+    </resultMap>
+
+    <resultMap id="RepairOrderDetailVoMap" type="com.jxufe.nzy.lease.web.app.vo.repair.RepairOrderDetailVo" autoMapping="true">
+        <id property="id" column="id"></id>
+        <result property="categoryName" column="categoryName"></result>
+        <result property="apartmentName" column="apartmentName"></result>
+        <result property="roomNumber" column="roomNumber"></result>
+    </resultMap>
+
+    <resultMap id="RepairLeaseOptionVoMap" type="com.jxufe.nzy.lease.web.app.vo.repair.RepairLeaseOptionVo" autoMapping="true">
+        <id property="leaseAgreementId" column="leaseAgreementId"></id>
+        <result property="apartmentName" column="apartmentName"></result>
+        <result property="roomNumber" column="roomNumber"></result>
+        <result property="contactName" column="contactName"></result>
+        <result property="contactPhone" column="contactPhone"></result>
+    </resultMap>
+
+    <select id="listItemByUserId" resultMap="RepairOrderItemVoMap">
+        SELECT
+            ro.id,
+            ro.category_id AS categoryId,
+            rc.name AS categoryName,
+            ro.status,
+            ro.preferred_visit_time AS preferredVisitTime,
+            ro.scheduled_time AS scheduledTime,
+            ro.create_time AS createTime,
+            ai.name AS apartmentName,
+            ri.room_number AS roomNumber,
+            img.url AS coverUrl
+        FROM repair_order ro
+                 LEFT JOIN repair_category rc ON rc.is_deleted = 0 AND rc.id = ro.category_id
+                 LEFT JOIN apartment_info ai ON ai.is_deleted = 0 AND ai.id = ro.apartment_id
+                 LEFT JOIN room_info ri ON ri.is_deleted = 0 AND ri.id = ro.room_id
+                 LEFT JOIN (
+                    SELECT repair_order_id, MIN(sort) AS min_sort
+                    FROM repair_order_image
+                    WHERE is_deleted = 0
+                    GROUP BY repair_order_id
+                 ) rmin ON rmin.repair_order_id = ro.id
+                 LEFT JOIN repair_order_image img
+                    ON img.is_deleted = 0
+                    AND img.repair_order_id = ro.id
+                    AND img.sort = rmin.min_sort
+        WHERE ro.is_deleted = 0
+          AND ro.user_id = #{userId}
+        ORDER BY ro.create_time DESC
+    </select>
+
+    <select id="getDetailById" resultMap="RepairOrderDetailVoMap">
+        SELECT
+            ro.id,
+            ro.lease_agreement_id AS leaseAgreementId,
+            ro.apartment_id AS apartmentId,
+            ro.room_id AS roomId,
+            ro.contact_name AS contactName,
+            ro.contact_phone AS contactPhone,
+            ro.category_id AS categoryId,
+            rc.name AS categoryName,
+            ro.description,
+            ro.preferred_visit_time AS preferredVisitTime,
+            ro.scheduled_time AS scheduledTime,
+            ro.status,
+            ro.audit_remark AS auditRemark,
+            ro.maintainer_name AS maintainerName,
+            ro.maintainer_phone AS maintainerPhone,
+            ro.finish_time AS finishTime,
+            ro.accept_time AS acceptTime,
+            ai.name AS apartmentName,
+            ri.room_number AS roomNumber,
+            ro.create_time AS createTime
+        FROM repair_order ro
+                 LEFT JOIN repair_category rc ON rc.is_deleted = 0 AND rc.id = ro.category_id
+                 LEFT JOIN apartment_info ai ON ai.is_deleted = 0 AND ai.id = ro.apartment_id
+                 LEFT JOIN room_info ri ON ri.is_deleted = 0 AND ri.id = ro.room_id
+        WHERE ro.is_deleted = 0
+          AND ro.id = #{id}
+    </select>
+
+    <select id="listLeaseOptions" resultMap="RepairLeaseOptionVoMap">
+        SELECT
+            la.id AS leaseAgreementId,
+            la.apartment_id AS apartmentId,
+            ai.name AS apartmentName,
+            la.room_id AS roomId,
+            ri.room_number AS roomNumber,
+            la.name AS contactName,
+            la.phone AS contactPhone,
+            la.lease_start_date AS leaseStartDate,
+            la.lease_end_date AS leaseEndDate,
+            la.status AS leaseStatus
+        FROM lease_agreement la
+                 LEFT JOIN apartment_info ai ON ai.is_deleted = 0 AND ai.id = la.apartment_id
+                 LEFT JOIN room_info ri ON ri.is_deleted = 0 AND ri.id = la.room_id
+        WHERE la.is_deleted = 0
+          AND la.identification_number = #{identificationNumber}
+          AND (la.lease_end_date IS NULL OR la.lease_end_date >= CURDATE())
+          AND la.status IN
+        <foreach collection="statusCodes" item="status" open="(" close=")" separator=",">
+            #{status}
+        </foreach>
+        ORDER BY la.lease_start_date DESC, la.id DESC
+    </select>
+</mapper>

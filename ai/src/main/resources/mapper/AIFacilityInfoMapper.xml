@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.jxufe.nzy.lease.ai.mapper.AIFacilityInfoMapper">
+
+    <select id="selectRagListByRoomId" resultType="com.jxufe.nzy.lease.model.ai.RagRoomFacilitiesVo">
+        select fi.name facilityName
+        from room_facility rf left join facility_info fi on fi.is_deleted = 0 and rf.facility_id = fi.id
+        where rf.is_deleted = 0 and rf.room_id = #{id}
+    </select>
+</mapper>

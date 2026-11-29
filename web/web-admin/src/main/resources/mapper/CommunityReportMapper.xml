@@ -1,0 +1,116 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.jxufe.nzy.lease.web.admin.mapper.CommunityReportMapper">
+
+    <resultMap id="PostReportItemVoMap" type="com.jxufe.nzy.lease.web.admin.vo.community.PostReportItemVo">
+        <id column="id" property="id"></id>
+        <result column="postId" property="postId"></result>
+        <result column="postTitle" property="postTitle"></result>
+        <result column="reporterId" property="reporterId"></result>
+        <result column="reporterNickname" property="reporterNickname"></result>
+        <result column="reporterAvatar" property="reporterAvatar"></result>
+        <result column="reportedUserId" property="reportedUserId"></result>
+        <result column="reportedUserNickname" property="reportedUserNickname"></result>
+        <result column="reportedUserAvatar" property="reportedUserAvatar"></result>
+        <result column="reason" property="reason"></result>
+        <result column="status" property="status"></result>
+        <result column="createTime" property="createTime"></result>
+    </resultMap>
+
+    <resultMap id="PostReportDetailVoMap" type="com.jxufe.nzy.lease.web.admin.vo.community.PostReportDetailVo">
+        <id column="id" property="id"></id>
+        <result column="postId" property="postId"></result>
+        <result column="postTitle" property="postTitle"></result>
+        <result column="postContent" property="postContent"></result>
+        <result column="postImageUrls" property="postImageUrls"
+                typeHandler="com.jxufe.nzy.lease.common.mybatisplus.handler.JsonStringListTypeHandler"></result>
+        <result column="postStatus" property="postStatus"></result>
+        <result column="reporterId" property="reporterId"></result>
+        <result column="reporterNickname" property="reporterNickname"></result>
+        <result column="reporterAvatar" property="reporterAvatar"></result>
+        <result column="reportedUserId" property="reportedUserId"></result>
+        <result column="reportedUserNickname" property="reportedUserNickname"></result>
+        <result column="reportedUserAvatar" property="reportedUserAvatar"></result>
+        <result column="reason" property="reason"></result>
+        <result column="status" property="status"></result>
+        <result column="handleUserId" property="handleUserId"></result>
+        <result column="handleRemark" property="handleRemark"></result>
+        <result column="handleTime" property="handleTime"></result>
+        <result column="createTime" property="createTime"></result>
+    </resultMap>
+
+    <select id="pagePostReport" resultMap="PostReportItemVoMap">
+        SELECT
+            pr.id,
+            pr.post_id AS postId,
+            p.title AS postTitle,
+            pr.reporter_id AS reporterId,
+            reporter.nickname AS reporterNickname,
+            reporter.avatar_url AS reporterAvatar,
+            pr.reported_user_id AS reportedUserId,
+            reported.nickname AS reportedUserNickname,
+            reported.avatar_url AS reportedUserAvatar,
+            pr.reason,
+            pr.status,
+            pr.create_time AS createTime
+        FROM post_report pr
+                 LEFT JOIN post p ON p.is_deleted = 0 AND p.id = pr.post_id
+                 LEFT JOIN user_info reporter ON reporter.is_deleted = 0 AND reporter.id = pr.reporter_id
+                 LEFT JOIN user_info reported ON reported.is_deleted = 0 AND reported.id = pr.reported_user_id
+        <where>
+            pr.is_deleted = 0
+            <if test="queryVo.status != null">
+                AND pr.status = #{queryVo.status}
+            </if>
+            <if test="queryVo.postId != null">
+                AND pr.post_id = #{queryVo.postId}
+            </if>
+            <if test="queryVo.postTitle != null and queryVo.postTitle != ''">
+                AND p.title LIKE concat('%', #{queryVo.postTitle}, '%')
+            </if>
+            <if test="queryVo.reporterNickname != null and queryVo.reporterNickname != ''">
+                AND reporter.nickname LIKE concat('%', #{queryVo.reporterNickname}, '%')
+            </if>
+            <if test="queryVo.reportedUserNickname != null and queryVo.reportedUserNickname != ''">
+                AND reported.nickname LIKE concat('%', #{queryVo.reportedUserNickname}, '%')
+            </if>
+            <if test="queryVo.startTime != null and queryVo.startTime != ''">
+                AND pr.create_time <![CDATA[>=]]> #{queryVo.startTime}
+            </if>
+            <if test="queryVo.endTime != null and queryVo.endTime != ''">
+                AND pr.create_time <![CDATA[<=]]> #{queryVo.endTime}
+            </if>
+        </where>
+        ORDER BY pr.create_time DESC
+    </select>
+
+    <select id="selectDetailById" resultMap="PostReportDetailVoMap">
+        SELECT
+            pr.id,
+            pr.post_id AS postId,
+            p.title AS postTitle,
+            p.content AS postContent,
+            p.image_urls AS postImageUrls,
+            p.status AS postStatus,
+            pr.reporter_id AS reporterId,
+            reporter.nickname AS reporterNickname,
+            reporter.avatar_url AS reporterAvatar,
+            pr.reported_user_id AS reportedUserId,
+            reported.nickname AS reportedUserNickname,
+            reported.avatar_url AS reportedUserAvatar,
+            pr.reason,
+            pr.status,
+            pr.handle_user_id AS handleUserId,
+            pr.handle_remark AS handleRemark,
+            pr.handle_time AS handleTime,
+            pr.create_time AS createTime
+        FROM post_report pr
+                 LEFT JOIN post p ON p.is_deleted = 0 AND p.id = pr.post_id
+                 LEFT JOIN user_info reporter ON reporter.is_deleted = 0 AND reporter.id = pr.reporter_id
+                 LEFT JOIN user_info reported ON reported.is_deleted = 0 AND reported.id = pr.reported_user_id
+        WHERE pr.is_deleted = 0
+          AND pr.id = #{id}
+    </select>
+</mapper>

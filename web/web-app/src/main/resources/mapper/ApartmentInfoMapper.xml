@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.jxufe.nzy.lease.web.app.mapper.ApartmentInfoMapper">
+
+
+    <select id="getApartmentNameById" resultType="java.lang.String">
+        select
+            name
+        from apartment_info
+        where is_deleted = 0 and id = #{apartmentId}
+    </select>
+    <select id="selectRagByRoomId" resultType="com.jxufe.nzy.lease.model.ai.RagApartmentDetailVo">
+        select id apartmentId,
+               name apartmentName,
+               introduction apartmentIntro,
+               district_id,
+               district_name,
+               city_id,
+               city_name,
+               province_id,
+               province_name,
+               address_detail,
+               phone
+        from apartment_info ai
+        where ai.is_deleted = 0 and ai.id = (select ri.apartment_id
+                       from room_info ri
+                       where ri.is_deleted = 0
+                         and ri.id = #{id})
+    </select>
+</mapper>

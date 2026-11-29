@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.jxufe.nzy.lease.web.app.mapper.BrowsingHistoryMapper">
+
+    <resultMap id="HistoryItemVoMap" type="com.jxufe.nzy.lease.web.app.vo.history.HistoryItemVo" autoMapping="true">
+        <id property="id" column="id"></id>
+        <result property="roomId" column="room_id"></result>
+        <collection property="roomGraphVoList" ofType="com.jxufe.nzy.lease.web.app.vo.graph.GraphVo"
+            select="selectRoomGraphVoListByRoomId" column="room_id">
+        </collection>
+    </resultMap>
+
+    <select id="pageHistoryItemVoByUserId" resultMap="HistoryItemVoMap">
+        select bh.id,
+               bh.user_id,
+               bh.room_id,
+               bh.browse_time,
+               ri.room_number,
+               ri.rent,
+               ri.apartment_id,
+               ri.is_release,
+               ai.id apartment_id,
+               ai.name apartment_name,
+               ai.introduction,
+               ai.district_name,
+               ai.city_name,
+               ai.province_name
+        from browsing_history bh
+                 left join room_info ri on ri.is_deleted = 0 and ri.id = bh.room_id
+                 left join apartment_info ai on ai.is_deleted = 0 and ri.apartment_id = ai.id
+        where bh.is_deleted = 0
+          and bh.user_id = #{userId}
+        order by bh.browse_time desc
+    </select>
+    
+    <select id="selectRoomGraphVoListByRoomId" resultType="com.jxufe.nzy.lease.web.app.vo.graph.GraphVo">
+        select
+            gi.id,
+            gi.name,
+            gi.url
+        from graph_info gi
+        where gi.is_deleted = 0 and gi.item_type = 2 and gi.item_id = #{room_id}
+    </select>
+    
+</mapper>

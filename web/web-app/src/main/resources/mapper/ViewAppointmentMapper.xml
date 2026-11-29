@@ -1,0 +1,78 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.jxufe.nzy.lease.web.app.mapper.ViewAppointmentMapper">
+
+    <resultMap id="AppointmentItemVoMap" type="com.jxufe.nzy.lease.web.app.vo.appointment.AppointmentItemVo">
+        <id property="id" column="id"></id>
+        <result property="appointmentTime" column="appointment_time"></result>
+        <result property="appointmentStatus" column="appointment_status"></result>
+        <collection property="graphVoList" ofType="com.jxufe.nzy.lease.web.app.vo.graph.GraphVo">
+            <result property="name" column="name"></result>
+            <result property="url" column="url"></result>
+        </collection>
+    </resultMap>
+
+    <resultMap id="AppointmentReminderItemVoMap"
+               type="com.jxufe.nzy.lease.web.app.vo.appointment.AppointmentReminderItemVo">
+        <id property="appointmentId" column="appointment_id"></id>
+        <result property="userId" column="user_id"></result>
+        <result property="appointmentTime" column="appointment_time"></result>
+        <result property="apartmentName" column="apartment_name"></result>
+        <result property="roomNumber" column="room_number"></result>
+    </resultMap>
+
+    <select id="listItemByUserId" resultMap="AppointmentItemVoMap">
+        select va.id,
+               va.user_id,
+               va.apartment_id,
+               va.appointment_time,
+               va.additional_info,
+               va.appointment_status,
+               gi.id graph_id,
+               gi.name,
+               gi.url,
+               ai.name apartmentName
+        from view_appointment va
+                 left join graph_info gi on gi.is_deleted = 0 and gi.item_type = 1
+                                                and gi.item_id = va.apartment_id
+                left join apartment_info ai on ai.is_deleted = 0 and ai.id = va.apartment_id
+        where va.is_deleted = 0
+          and va.user_id = #{userId}
+    </select>
+    <select id="countConflictingAppointments" resultType="int">
+        SELECT COUNT(*)
+        FROM view_appointment
+        WHERE is_deleted = 0
+        AND room_id = #{roomId}
+        AND appointment_status != 2 AND appointment_status != 3 <!-- 排除已看房和已取消的预约 -->
+        AND (#{startTime} >= DATE_SUB(appointment_time, INTERVAL 2 HOUR)
+                 AND #{startTime} &lt;=DATE_ADD(appointment_time, INTERVAL 2 HOUR))
+        <if test="excludeId != null">
+            AND id != #{excludeId}
+        </if>
+    </select>
+
+    <select id="listReminderCandidates" resultMap="AppointmentReminderItemVoMap">
+        SELECT
+            va.id AS appointment_id,
+            va.user_id,
+            va.appointment_time,
+            ai.name AS apartment_name,
+            ri.room_number
+        FROM view_appointment va
+        LEFT JOIN room_info ri ON ri.is_deleted = 0 AND ri.id = va.room_id
+        LEFT JOIN apartment_info ai ON ai.is_deleted = 0 AND ai.id = va.apartment_id
+        LEFT JOIN appointment_reminder_record arr
+            ON arr.is_deleted = 0
+            AND arr.appointment_id = va.id
+            AND arr.remind_type = #{remindTypeCode}
+        WHERE va.is_deleted = 0
+          AND va.appointment_status = #{statusCode}
+          AND va.appointment_time IS NOT NULL
+          AND va.appointment_time &gt;= #{startTime}
+          AND va.appointment_time &lt; #{endTime}
+          AND arr.id IS NULL
+    </select>
+</mapper>

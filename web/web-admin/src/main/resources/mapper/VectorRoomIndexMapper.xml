@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.jxufe.nzy.lease.web.admin.mapper.VectorRoomIndexMapper">
+
+    <resultMap id="RoomVectorItemVoMap"
+               type="com.jxufe.nzy.lease.web.admin.vo.vector.RoomVectorItemVo" autoMapping="true">
+        <id property="roomId" column="room_id"/>
+    </resultMap>
+
+    <select id="pageRoomVector" resultMap="RoomVectorItemVoMap">
+        select
+        ri.id room_id,
+        ri.room_number,
+        ri.rent,
+        ri.apartment_id,
+        ri.is_release,
+        ai.name apartment_name,
+        ai.province_name,
+        ai.city_name,
+        ai.district_name,
+        ifnull(vri.status, 0) status,
+        ifnull(vri.chunk_count, 0) chunk_count,
+        vri.last_index_time,
+        vri.last_error
+        from room_info ri
+        left join apartment_info ai on ai.is_deleted = 0 and ri.apartment_id = ai.id
+        left join vector_room_index vri on vri.is_deleted = 0 and vri.room_id = ri.id
+        <where>
+            ri.is_deleted = 0
+            <if test="queryVo.provinceId != null">
+                and ai.province_id = #{queryVo.provinceId}
+            </if>
+            <if test="queryVo.cityId != null">
+                and ai.city_id = #{queryVo.cityId}
+            </if>
+            <if test="queryVo.districtId != null">
+                and ai.district_id = #{queryVo.districtId}
+            </if>
+            <if test="queryVo.apartmentId != null">
+                and ri.apartment_id = #{queryVo.apartmentId}
+            </if>
+            <if test="queryVo.roomNumber != null and queryVo.roomNumber != ''">
+                and ri.room_number like concat('%', #{queryVo.roomNumber}, '%')
+            </if>
+            <if test="queryVo.status != null">
+                and ifnull(vri.status, 0) = #{queryVo.status}
+            </if>
+        </where>
+        order by ri.update_time desc
+    </select>
+</mapper>

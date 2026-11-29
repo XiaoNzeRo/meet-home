@@ -1,0 +1,270 @@
+.login-container {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 100vh;
+  background-color: #f0f2f5;
+  overflow: hidden;
+
+  .login-content {
+    display: flex;
+    width: 90%;
+    max-width: 1200px;
+    height: 700px;
+    background: #fff;
+    border-radius: 20px;
+    box-shadow: 0 20px 40px rgba(0, 0, 0, 0.08);
+    overflow: hidden;
+
+    @media (max-width: 992px) {
+      width: 95%;
+      height: auto;
+      min-height: 600px;
+      flex-direction: column-reverse;
+    }
+  }
+
+  // Left Side Visual (Actually on the right in DOM, but visually left or swapped)
+  // Let's swap the order in flex to make Visual on Left, Form on Right for desktop
+  // In the Vue file, I put Form first then Visual. Let's fix Vue structure or CSS order.
+  // Actually, standard split usually has visual on left.
+  // Let's use order property or just rely on DOM order.
+  // In Vue file: form-wrapper is first, visual is second.
+  // So Visual is on right. That's fine.
+
+  .login-visual {
+    position: relative;
+    flex: 1.2;
+    background-color: #eef2f8; // Fallback
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    padding: 60px;
+    
+    // Aesthetic Background
+    background: linear-gradient(135deg, #1890ff 0%, #36cfc9 100%);
+    position: relative;
+
+    &::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: url('@/assets/images/background.jpg') center/cover no-repeat;
+      opacity: 0.2;
+      mix-blend-mode: overlay;
+    }
+
+    // Abstract shapes
+    &::after {
+      content: '';
+      position: absolute;
+      top: -100px;
+      right: -100px;
+      width: 400px;
+      height: 400px;
+      background: radial-gradient(circle, rgba(255,255,255,0.2) 0%, rgba(255,255,255,0) 70%);
+      border-radius: 50%;
+    }
+
+    .visual-content {
+      position: relative;
+      z-index: 2;
+      color: #fff;
+      animation: fadeInUp 1s ease-out;
+
+      .visual-title {
+        font-size: 48px;
+        font-weight: 700;
+        margin-bottom: 20px;
+        line-height: 1.2;
+        letter-spacing: 2px;
+        text-shadow: 0 4px 10px rgba(0,0,0,0.1);
+      }
+
+      .visual-desc {
+        font-size: 20px;
+        opacity: 0.9;
+        font-weight: 300;
+        letter-spacing: 4px;
+      }
+    }
+  }
+
+  .login-form-wrapper {
+    flex: 0.8;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    padding: 60px;
+    background: #fff;
+
+    @media (max-width: 576px) {
+      padding: 40px 20px;
+    }
+
+    .login-header {
+      margin-bottom: 40px;
+      animation: slideInLeft 0.6s ease-out;
+
+      .logo-text {
+        font-size: 24px;
+        font-weight: 700;
+        color: #1890ff;
+        margin-bottom: 10px;
+        display: flex;
+        align-items: center;
+        
+        &::before {
+          content: '';
+          display: inline-block;
+          width: 8px;
+          height: 24px;
+          background: #1890ff;
+          margin-right: 10px;
+          border-radius: 4px;
+        }
+      }
+
+      .welcome-text {
+        font-size: 32px;
+        font-weight: 600;
+        color: #303133;
+        margin-bottom: 8px;
+      }
+
+      .sub-text {
+        color: #909399;
+        font-size: 14px;
+      }
+    }
+
+    .login-form {
+      animation: slideInUp 0.8s ease-out;
+
+      :deep(.el-form-item) {
+        margin-bottom: 24px;
+      }
+
+      :deep(.el-input__wrapper) {
+        box-shadow: none;
+        border: 1px solid #ebeef5;
+        border-radius: 8px;
+        padding: 8px 15px;
+        transition: all 0.3s;
+        background-color: #f5f7fa;
+
+        &.is-focus, &:hover {
+          border-color: #1890ff;
+          background-color: #fff;
+          box-shadow: 0 0 0 1px rgba(24, 144, 255, 0.2);
+        }
+      }
+      
+      :deep(.el-input__inner) {
+        height: 36px;
+        font-size: 15px;
+      }
+      
+      :deep(.el-input__prefix-inner) {
+         color: #909399;
+      }
+
+      .captcha-wrapper {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 15px;
+        
+        .captcha-input {
+          flex: 1;
+        }
+
+        .captcha-image {
+          width: 120px;
+          height: 52px; // Match input height roughly
+          border-radius: 8px;
+          overflow: hidden;
+          cursor: pointer;
+          border: 1px solid #ebeef5;
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          background: #fff;
+          transition: all 0.3s;
+          
+          &:hover {
+            border-color: #1890ff;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+          }
+
+          .captcha-placeholder {
+             font-size: 12px;
+             color: #999;
+          }
+        }
+      }
+
+      .login-btn {
+        width: 100%;
+        height: 50px;
+        font-size: 16px;
+        border-radius: 8px;
+        font-weight: 600;
+        letter-spacing: 1px;
+        background: linear-gradient(90deg, #1890ff, #36cfc9);
+        border: none;
+        margin-top: 10px;
+        transition: all 0.3s;
+        
+        &:hover {
+          transform: translateY(-2px);
+          box-shadow: 0 8px 20px rgba(24, 144, 255, 0.3);
+          opacity: 0.95;
+        }
+        
+        &:active {
+          transform: translateY(0);
+        }
+      }
+    }
+  }
+}
+
+@keyframes fadeInUp {
+  from {
+    opacity: 0;
+    transform: translateY(30px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes slideInLeft {
+  from {
+    opacity: 0;
+    transform: translateX(-30px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+@keyframes slideInUp {
+  from {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}

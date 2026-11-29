@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.jxufe.nzy.lease.web.app.mapper.PostCommentMapper">
+
+    <!-- 查询帖子的评论列表（包含二级评论） -->
+    <select id="selectCommentListByPostId" resultType="com.jxufe.nzy.lease.web.app.vo.post.CommentVo">
+        SELECT
+            c.id,
+            c.post_id AS postId,
+            c.user_id AS userId,
+            u.nickname AS userNickname,
+            u.avatar_url AS userAvatar,
+            c.parent_id AS parentId,
+            c.reply_to_user_id AS replyToUserId,
+            ru.nickname AS replyToUserNickname,
+            c.content,
+            c.like_count AS likeCount,
+            c.create_time AS createTime,
+            CASE WHEN cl.id IS NOT NULL THEN TRUE ELSE FALSE END AS isLiked,
+            CASE WHEN c.user_id = #{currentUserId} THEN TRUE ELSE FALSE END AS isOwner
+        FROM
+            post_comment c
+        LEFT JOIN user_info u ON c.user_id = u.id
+        LEFT JOIN user_info ru ON c.reply_to_user_id = ru.id
+        LEFT JOIN comment_like cl ON c.id = cl.comment_id AND cl.user_id = #{currentUserId} AND cl.is_deleted = 0
+        WHERE
+            c.post_id = #{postId}
+            AND c.is_deleted = 0
+            AND c.status = 0
+        ORDER BY
+            CASE WHEN c.parent_id IS NULL THEN c.id ELSE c.parent_id END,
+            c.parent_id IS NOT NULL,
+            c.create_time ASC
+    </select>
+
+</mapper>
+

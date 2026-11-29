@@ -1,0 +1,94 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.jxufe.nzy.lease.web.admin.mapper.CommunityPostMapper">
+
+    <resultMap id="CommunityPostItemVoMap" type="com.jxufe.nzy.lease.web.admin.vo.community.CommunityPostItemVo">
+        <id column="id" property="id"></id>
+        <result column="userId" property="userId"></result>
+        <result column="userNickname" property="userNickname"></result>
+        <result column="userAvatar" property="userAvatar"></result>
+        <result column="title" property="title"></result>
+        <result column="content" property="content"></result>
+        <result column="likeCount" property="likeCount"></result>
+        <result column="commentCount" property="commentCount"></result>
+        <result column="viewCount" property="viewCount"></result>
+        <result column="status" property="status"></result>
+        <result column="createTime" property="createTime"></result>
+    </resultMap>
+
+    <resultMap id="CommunityPostDetailVoMap" type="com.jxufe.nzy.lease.web.admin.vo.community.CommunityPostDetailVo">
+        <id column="id" property="id"></id>
+        <result column="userId" property="userId"></result>
+        <result column="userNickname" property="userNickname"></result>
+        <result column="userAvatar" property="userAvatar"></result>
+        <result column="title" property="title"></result>
+        <result column="content" property="content"></result>
+        <result column="imageUrls" property="imageUrls"
+                typeHandler="com.jxufe.nzy.lease.common.mybatisplus.handler.JsonStringListTypeHandler"></result>
+        <result column="likeCount" property="likeCount"></result>
+        <result column="commentCount" property="commentCount"></result>
+        <result column="viewCount" property="viewCount"></result>
+        <result column="status" property="status"></result>
+        <result column="createTime" property="createTime"></result>
+    </resultMap>
+
+    <select id="pageCommunityPost" resultMap="CommunityPostItemVoMap">
+        SELECT
+            p.id,
+            p.user_id AS userId,
+            u.nickname AS userNickname,
+            u.avatar_url AS userAvatar,
+            p.title,
+            p.content,
+            p.like_count AS likeCount,
+            p.comment_count AS commentCount,
+            p.view_count AS viewCount,
+            p.status,
+            p.create_time AS createTime
+        FROM post p
+                 LEFT JOIN user_info u ON u.is_deleted = 0 AND u.id = p.user_id
+        <where>
+            p.is_deleted = 0
+            AND (p.status = 0 OR p.status = 2)
+            <if test="queryVo.title != null and queryVo.title != ''">
+                AND p.title LIKE concat('%', #{queryVo.title}, '%')
+            </if>
+            <if test="queryVo.userNickname != null and queryVo.userNickname != ''">
+                AND u.nickname LIKE concat('%', #{queryVo.userNickname}, '%')
+            </if>
+            <if test="queryVo.status != null">
+                AND p.status = #{queryVo.status}
+            </if>
+            <if test="queryVo.startTime != null and queryVo.startTime != ''">
+                AND p.create_time <![CDATA[>=]]> #{queryVo.startTime}
+            </if>
+            <if test="queryVo.endTime != null and queryVo.endTime != ''">
+                AND p.create_time <![CDATA[<=]]> #{queryVo.endTime}
+            </if>
+        </where>
+        ORDER BY p.create_time DESC
+    </select>
+
+    <select id="selectDetailById" resultMap="CommunityPostDetailVoMap">
+        SELECT
+            p.id,
+            p.user_id AS userId,
+            u.nickname AS userNickname,
+            u.avatar_url AS userAvatar,
+            p.title,
+            p.content,
+            p.image_urls AS imageUrls,
+            p.like_count AS likeCount,
+            p.comment_count AS commentCount,
+            p.view_count AS viewCount,
+            p.status,
+            p.create_time AS createTime
+        FROM post p
+                 LEFT JOIN user_info u ON u.is_deleted = 0 AND u.id = p.user_id
+        WHERE p.is_deleted = 0
+          AND (p.status = 0 OR p.status = 2)
+          AND p.id = #{id}
+    </select>
+</mapper>

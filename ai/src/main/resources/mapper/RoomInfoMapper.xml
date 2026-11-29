@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.jxufe.nzy.lease.ai.mapper.RoomInfoMapper">
+
+    <select id="selectRoomIds" resultType="java.lang.Long">
+        select ri.id
+        from room_info ri
+        where ri.is_deleted = 0 and ri.is_release = 1
+    </select>
+</mapper>

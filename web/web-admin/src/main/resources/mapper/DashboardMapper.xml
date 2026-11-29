@@ -1,0 +1,164 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.jxufe.nzy.lease.web.admin.mapper.DashboardMapper">
+
+    <select id="selectKpi" resultType="com.jxufe.nzy.lease.web.admin.vo.dashboard.DashboardKpiVo">
+        SELECT
+            (SELECT COUNT(1)
+             FROM user_info
+             WHERE is_deleted = 0) AS userTotal,
+            (SELECT COUNT(1)
+             FROM apartment_info
+             WHERE is_deleted = 0) AS apartmentTotal,
+            (SELECT COUNT(1)
+             FROM apartment_info
+             WHERE is_deleted = 0
+               AND is_release = #{apartmentReleasedStatus}) AS apartmentReleasedTotal,
+            (SELECT COUNT(1)
+             FROM room_info
+             WHERE is_deleted = 0) AS roomTotal,
+            (SELECT COUNT(DISTINCT room_id)
+             FROM lease_agreement
+             WHERE is_deleted = 0
+               AND user_id IS NOT NULL
+               AND user_id != ''
+               AND status IN
+               <foreach collection="occupiedStatuses" item="item" open="(" separator="," close=")">
+                   #{item}
+               </foreach>) AS occupiedRoomTotal,
+            (SELECT COUNT(1)
+             FROM lease_agreement
+             WHERE is_deleted = 0
+               AND status IN
+               <foreach collection="occupiedStatuses" item="item" open="(" separator="," close=")">
+                   #{item}
+               </foreach>) AS leaseActiveTotal,
+            (SELECT COUNT(1)
+             FROM payment_order
+             WHERE is_deleted = 0
+               AND status = #{pendingBillStatus}) AS pendingBillCount,
+            (SELECT COALESCE(SUM(amount), 0)
+             FROM payment_order
+             WHERE is_deleted = 0
+               AND status = #{pendingBillStatus}) AS pendingBillAmount,
+            (SELECT COUNT(1)
+             FROM payment_order
+             WHERE is_deleted = 0
+               AND status = #{paidBillStatus}
+               AND pay_time <![CDATA[>=]]> #{monthStart}
+               AND pay_time <![CDATA[<]]> #{nextMonthStart}) AS paidOrderMonthCount,
+            (SELECT COALESCE(SUM(amount), 0)
+             FROM payment_order
+             WHERE is_deleted = 0
+               AND status = #{paidBillStatus}
+               AND pay_time <![CDATA[>=]]> #{monthStart}
+               AND pay_time <![CDATA[<]]> #{nextMonthStart}) AS paidAmountMonth,
+            (SELECT COUNT(1)
+             FROM repair_order
+             WHERE is_deleted = 0
+               AND status IN
+               <foreach collection="repairPendingStatuses" item="item" open="(" separator="," close=")">
+                   #{item}
+               </foreach>) AS repairPendingCount,
+            (SELECT COUNT(1)
+             FROM post_report
+             WHERE is_deleted = 0
+               AND status = #{reportPendingStatus}) AS reportPendingCount,
+            (SELECT COUNT(1)
+             FROM view_appointment
+             WHERE is_deleted = 0
+               AND appointment_status = #{appointmentWaitingStatus}) AS appointmentWaitingCount,
+            (SELECT COUNT(1)
+             FROM post
+             WHERE is_deleted = 0) AS postTotal,
+            (SELECT COUNT(1)
+             FROM post
+             WHERE is_deleted = 0
+               AND status = #{postNormalStatus}) AS postNormalTotal,
+            (SELECT COUNT(1)
+             FROM post
+             WHERE is_deleted = 0
+               AND status = #{postBannedStatus}) AS postBannedTotal
+        FROM dual
+    </select>
+
+    <select id="listUserTrend" resultType="java.util.HashMap">
+        SELECT DATE_FORMAT(create_time, '%Y-%m-%d') AS dt,
+               COUNT(1) AS val
+        FROM user_info
+        WHERE is_deleted = 0
+          AND create_time <![CDATA[>=]]> #{startTime}
+          AND create_time <![CDATA[<]]> #{endTime}
+        GROUP BY DATE_FORMAT(create_time, '%Y-%m-%d')
+    </select>
+
+    <select id="listLeaseTrend" resultType="java.util.HashMap">
+        SELECT DATE_FORMAT(create_time, '%Y-%m-%d') AS dt,
+               COUNT(1) AS val
+        FROM lease_agreement
+        WHERE is_deleted = 0
+          AND create_time <![CDATA[>=]]> #{startTime}
+          AND create_time <![CDATA[<]]> #{endTime}
+        GROUP BY DATE_FORMAT(create_time, '%Y-%m-%d')
+    </select>
+
+    <select id="listPaidAmountTrend" resultType="java.util.HashMap">
+        SELECT DATE_FORMAT(pay_time, '%Y-%m-%d') AS dt,
+               COALESCE(SUM(amount), 0) AS val
+        FROM payment_order
+        WHERE is_deleted = 0
+          AND status = #{paidBillStatus}
+          AND pay_time <![CDATA[>=]]> #{startTime}
+          AND pay_time <![CDATA[<]]> #{endTime}
+        GROUP BY DATE_FORMAT(pay_time, '%Y-%m-%d')
+    </select>
+
+    <select id="listRepairTrend" resultType="java.util.HashMap">
+        SELECT DATE_FORMAT(create_time, '%Y-%m-%d') AS dt,
+               COUNT(1) AS val
+        FROM repair_order
+        WHERE is_deleted = 0
+          AND create_time <![CDATA[>=]]> #{startTime}
+          AND create_time <![CDATA[<]]> #{endTime}
+        GROUP BY DATE_FORMAT(create_time, '%Y-%m-%d')
+    </select>
+
+    <select id="listReportTrend" resultType="java.util.HashMap">
+        SELECT DATE_FORMAT(create_time, '%Y-%m-%d') AS dt,
+               COUNT(1) AS val
+        FROM post_report
+        WHERE is_deleted = 0
+          AND create_time <![CDATA[>=]]> #{startTime}
+          AND create_time <![CDATA[<]]> #{endTime}
+        GROUP BY DATE_FORMAT(create_time, '%Y-%m-%d')
+    </select>
+
+    <select id="listPaymentBizAmount" resultType="com.jxufe.nzy.lease.web.admin.vo.dashboard.DashboardPieItemVo">
+        SELECT biz_type AS code,
+               COALESCE(SUM(amount), 0) AS value
+        FROM payment_order
+        WHERE is_deleted = 0
+          AND status = #{paidBillStatus}
+          AND pay_time <![CDATA[>=]]> #{startTime}
+          AND pay_time <![CDATA[<]]> #{endTime}
+        GROUP BY biz_type
+    </select>
+
+    <select id="listRepairStatusCount" resultType="com.jxufe.nzy.lease.web.admin.vo.dashboard.DashboardPieItemVo">
+        SELECT status AS code,
+               CAST(COUNT(1) AS DECIMAL(18, 2)) AS value
+        FROM repair_order
+        WHERE is_deleted = 0
+        GROUP BY status
+    </select>
+
+    <select id="listReportStatusCount" resultType="com.jxufe.nzy.lease.web.admin.vo.dashboard.DashboardPieItemVo">
+        SELECT status AS code,
+               CAST(COUNT(1) AS DECIMAL(18, 2)) AS value
+        FROM post_report
+        WHERE is_deleted = 0
+        GROUP BY status
+    </select>
+</mapper>

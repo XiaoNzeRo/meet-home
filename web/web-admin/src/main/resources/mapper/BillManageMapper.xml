@@ -1,0 +1,145 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.jxufe.nzy.lease.web.admin.mapper.BillManageMapper">
+
+    <resultMap id="BillItemVoMap" type="com.jxufe.nzy.lease.web.admin.vo.bill.BillItemVo" autoMapping="true">
+        <id property="id" column="id"></id>
+        <result property="orderNo" column="order_no"></result>
+        <result property="userId" column="user_id"></result>
+        <result property="userPhone" column="user_phone"></result>
+        <result property="userNickname" column="user_nickname"></result>
+        <result property="leaseAgreementId" column="lease_agreement_id"></result>
+        <result property="apartmentId" column="apartment_id"></result>
+        <result property="apartmentName" column="apartment_name"></result>
+        <result property="roomId" column="room_id"></result>
+        <result property="roomNumber" column="room_number"></result>
+        <result property="bizType" column="biz_type"></result>
+        <result property="amount" column="amount"></result>
+        <result property="status" column="status"></result>
+        <result property="payChannel" column="pay_channel"></result>
+        <result property="payTime" column="pay_time"></result>
+        <result property="periodStartDate" column="period_start_date"></result>
+        <result property="periodEndDate" column="period_end_date"></result>
+        <result property="remark" column="remark"></result>
+        <result property="createTime" column="create_time"></result>
+    </resultMap>
+
+    <resultMap id="BillDetailVoMap" type="com.jxufe.nzy.lease.web.admin.vo.bill.BillDetailVo" autoMapping="true">
+        <id property="id" column="id"></id>
+        <result property="orderNo" column="order_no"></result>
+        <result property="userId" column="user_id"></result>
+        <result property="userPhone" column="user_phone"></result>
+        <result property="userNickname" column="user_nickname"></result>
+        <result property="leaseAgreementId" column="lease_agreement_id"></result>
+        <result property="apartmentId" column="apartment_id"></result>
+        <result property="apartmentName" column="apartment_name"></result>
+        <result property="roomId" column="room_id"></result>
+        <result property="roomNumber" column="room_number"></result>
+        <result property="bizType" column="biz_type"></result>
+        <result property="amount" column="amount"></result>
+        <result property="status" column="status"></result>
+        <result property="payChannel" column="pay_channel"></result>
+        <result property="payTime" column="pay_time"></result>
+        <result property="mockTradeNo" column="mock_trade_no"></result>
+        <result property="periodStartDate" column="period_start_date"></result>
+        <result property="periodEndDate" column="period_end_date"></result>
+        <result property="remark" column="remark"></result>
+        <result property="createTime" column="create_time"></result>
+    </resultMap>
+
+    <select id="pageBill" resultMap="BillItemVoMap">
+        SELECT
+            po.id,
+            po.order_no,
+            po.user_id,
+            u.phone AS user_phone,
+            u.nickname AS user_nickname,
+            po.lease_agreement_id,
+            po.apartment_id,
+            ai.name AS apartment_name,
+            po.room_id,
+            ri.room_number,
+            po.biz_type,
+            po.amount,
+            po.status,
+            po.pay_channel,
+            po.pay_time,
+            po.period_start_date,
+            po.period_end_date,
+            po.remark,
+            po.create_time
+        FROM payment_order po
+                 LEFT JOIN user_info u ON u.is_deleted = 0 AND u.id = po.user_id
+                 LEFT JOIN apartment_info ai ON ai.is_deleted = 0 AND ai.id = po.apartment_id
+                 LEFT JOIN room_info ri ON ri.is_deleted = 0 AND ri.id = po.room_id
+        <where>
+            po.is_deleted = 0
+            <if test="queryVo.orderNo != null and queryVo.orderNo != ''">
+                AND po.order_no LIKE concat('%', #{queryVo.orderNo}, '%')
+            </if>
+            <if test="queryVo.userPhone != null and queryVo.userPhone != ''">
+                AND u.phone LIKE concat('%', #{queryVo.userPhone}, '%')
+            </if>
+            <if test="queryVo.userNickname != null and queryVo.userNickname != ''">
+                AND u.nickname LIKE concat('%', #{queryVo.userNickname}, '%')
+            </if>
+            <if test="queryVo.bizType != null">
+                AND po.biz_type = #{queryVo.bizType}
+            </if>
+            <if test="queryVo.status != null">
+                AND po.status = #{queryVo.status}
+            </if>
+            <if test="queryVo.payChannel != null">
+                AND po.pay_channel = #{queryVo.payChannel}
+            </if>
+            <if test="queryVo.leaseAgreementId != null">
+                AND po.lease_agreement_id = #{queryVo.leaseAgreementId}
+            </if>
+            <if test="queryVo.apartmentId != null">
+                AND po.apartment_id = #{queryVo.apartmentId}
+            </if>
+            <if test="queryVo.roomNumber != null and queryVo.roomNumber != ''">
+                AND ri.room_number LIKE concat('%', #{queryVo.roomNumber}, '%')
+            </if>
+            <if test="queryVo.startTime != null and queryVo.startTime != ''">
+                AND po.create_time <![CDATA[>=]]> #{queryVo.startTime}
+            </if>
+            <if test="queryVo.endTime != null and queryVo.endTime != ''">
+                AND po.create_time <![CDATA[<=]]> #{queryVo.endTime}
+            </if>
+        </where>
+        ORDER BY po.create_time DESC
+    </select>
+
+    <select id="selectDetailById" resultMap="BillDetailVoMap">
+        SELECT
+            po.id,
+            po.order_no,
+            po.user_id,
+            u.phone AS user_phone,
+            u.nickname AS user_nickname,
+            po.lease_agreement_id,
+            po.apartment_id,
+            ai.name AS apartment_name,
+            po.room_id,
+            ri.room_number,
+            po.biz_type,
+            po.amount,
+            po.status,
+            po.pay_channel,
+            po.pay_time,
+            po.mock_trade_no,
+            po.period_start_date,
+            po.period_end_date,
+            po.remark,
+            po.create_time
+        FROM payment_order po
+                 LEFT JOIN user_info u ON u.is_deleted = 0 AND u.id = po.user_id
+                 LEFT JOIN apartment_info ai ON ai.is_deleted = 0 AND ai.id = po.apartment_id
+                 LEFT JOIN room_info ri ON ri.is_deleted = 0 AND ri.id = po.room_id
+        WHERE po.is_deleted = 0
+          AND po.id = #{id}
+    </select>
+</mapper>

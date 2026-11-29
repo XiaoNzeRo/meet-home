@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.jxufe.nzy.lease.ai.mapper.AIFeeValueMapper">
+
+    <select id="selectRagListByRoomId" resultType="com.jxufe.nzy.lease.model.ai.RagRoomFeeVo">
+        select fv.id,
+               fv.name feeValue,
+               fv.unit feeUnit,
+               fv.fee_key_id,
+               fk.name feeKeyName
+        from fee_value fv
+                 left join apartment_fee_value afv on afv.is_deleted = 0
+            and afv.apartment_id = (select ri.apartment_id
+                                    from room_info ri
+                                    where ri.id = #{id})
+                 left join fee_key fk on fk.id = fv.fee_key_id
+        where fv.is_deleted = 0
+          and fv.id = afv.fee_value_id
+    </select>
+</mapper>

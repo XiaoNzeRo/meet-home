@@ -1,0 +1,48 @@
+package com.jxufe.nzy.lease.model.entity;
+
+import com.jxufe.nzy.lease.model.enums.BaseStatus;
+import io.swagger.v3.oas.annotations.media.Schema;
+import com.baomidou.mybatisplus.annotation.TableField;
+import com.baomidou.mybatisplus.annotation.TableName;
+
+import jakarta.validation.Valid;
+import jakarta.validation.constraints.Email;
+import lombok.Data;
+
+@Schema(description = "用户信息表")
+@TableName(value = "user_info")
+@Data
+public class UserInfo extends BaseEntity {
+
+    private static final long serialVersionUID = 1L;
+
+    @Schema(description = "手机号码")
+    @TableField(value = "phone")
+    private String phone;
+
+    @Schema(description = "身份证号码")
+    @TableField(value = "identification_number")
+    private String identificationNumber;
+
+    @Schema(description = "密码")
+    @TableField(value = "password", select = false)
+    private String password;
+
+    @Schema(description = "头像url")
+    @TableField(value = "avatar_url")
+    private String avatarUrl;
+
+    @Schema(description = "昵称")
+    @TableField(value = "nickname")
+    private String nickname;
+
+    @Schema(description = "账号状态")
+    @TableField(value = "status")
+    private BaseStatus status;
+
+    @Schema(description = "邮箱")
+    @TableField(value = "email")
+    @Email(message = "email is not valid")
+    private String email;
+
+}

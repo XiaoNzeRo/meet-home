@@ -1,0 +1,95 @@
+.tabs-action {
+  padding-bottom: 8px; // Align center
+  cursor: pointer;
+  padding-left: 10px;
+
+  :deep(.el-icon) {
+    transition: all 0.3s;
+    color: #909399;
+  }
+
+  :deep(.el-icon):hover {
+    color: var(--el-color-primary);
+    transform: rotate(90deg);
+  }
+}
+
+.tabs-bar-container {
+  position: relative;
+  box-sizing: border-box;
+  display: flex;
+  align-content: center;
+  align-items: flex-end;
+  justify-content: space-between;
+  height: $base-tabs-bar-height;
+  padding-right: $base-padding;
+  padding-left: $base-padding;
+  user-select: none;
+  background: $base-color-white;
+  // border-top: 1px solid #f0f0f0; // Not needed if shadow used
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.03); // Very subtle separation
+  z-index: 5;
+
+  .tabs-content {
+    width: calc(100% - 40px);
+    overflow: hidden;
+  }
+
+  :deep(.el-tabs--card) {
+    height: $base-tag-item-height;
+
+    .el-tabs__nav-next,
+    .el-tabs__nav-prev {
+      height: $base-tag-item-height;
+      line-height: $base-tag-item-height;
+      font-size: 16px;
+    }
+
+    .el-tabs__header {
+      margin: 0;
+      border-bottom: 0;
+    }
+
+    .el-tabs__nav {
+      border: 0;
+    }
+    
+    .el-tabs__item {
+      height: $base-tag-item-height;
+      line-height: $base-tag-item-height;
+      border: 1px solid #e4e7ed;
+      margin-right: 6px;
+      border-radius: 4px; // Rounded rect
+      background: #fff;
+      color: #909399;
+      font-weight: normal;
+      font-size: 12px;
+      transition: all 0.3s cubic-bezier(0.645, 0.045, 0.355, 1);
+      
+      &:hover {
+        color: var(--el-color-primary);
+        border-color: #c6e2ff;
+        background-color: #ecf5ff;
+        padding-left: 20px !important;
+        padding-right: 20px !important;
+      }
+      
+      &.is-active {
+        color: #fff;
+        background: var(--el-color-primary);
+        border-color: var(--el-color-primary);
+        font-weight: 500;
+        box-shadow: 0 2px 4px rgba(24, 144, 255, 0.2);
+      }
+      
+      .is-icon-close {
+        top: 0;
+      }
+      
+      .tabs-icon {
+        margin-right: 4px;
+        vertical-align: -2px;
+      }
+    }
+  }
+}

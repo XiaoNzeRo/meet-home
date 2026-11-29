@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+    <meta charset="UTF-8">
+    <title>AI流式调试</title>
+</head>
+<body>
+<h3>AI 回复调试：</h3>
+<!-- 显示当前的 Memory ID，方便调试 -->
+<div style="margin-bottom: 10px; color: #666;">
+    当前会话 Memory ID: <span id="memIdDisplay" style="font-weight: bold; color: #007bff;"></span>
+    <button onclick="resetSession()" style="font-size: 12px; margin-left: 10px;">开启新会话</button>
+</div>
+
+<label for="accessToken">访问令牌</label>
+<input id="accessToken" type="password" autocomplete="off"><br>
+<textarea id="input" rows="20" cols="150">我想租个两室一厅</textarea><br>
+<button onclick="sendMsg()">发送</button>
+<hr>
+<div id="output" style="white-space: pre-wrap; background: #f4f4f4; padding: 10px;"></div>
+
+<script>
+    // 1. 在页面加载时，生成当前时间戳作为 memoryId
+    // 放在函数外面，是为了保证多次点击“发送”时，使用的是同一个 ID，从而保持上下文记忆
+    let currentMemoryId = Date.now();
+
+    // 在页面上显示出来，方便你看日志核对
+    document.getElementById('memIdDisplay').innerText = currentMemoryId;
+
+    // 辅助函数：重置会话
+    function resetSession() {
+        currentMemoryId = Date.now();
+        document.getElementById('memIdDisplay').innerText = currentMemoryId;
+        document.getElementById('output').innerText = "--- 会话已重置 ---";
+    }
+
+    async function sendMsg() {
+        const output = document.getElementById('output');
+        const accessToken = document.getElementById('accessToken').value.trim();
+        if (!accessToken) {
+            output.innerText = '请先输入登录接口返回的访问令牌。';
+            return;
+        }
+        // 如果想保留之前的聊天记录，可以注释掉下面这行清空
+        // output.innerText = '';
+
+        // 为了视觉清晰，每次发送前加个分割线
+        output.innerText += "\n\n------------------------\nAI正在思考...\n";
+
+        const msg = document.getElementById('input').value;
+        document.getElementById('input').value = ""
+
+        try {
+            const response = await fetch('http://localhost:8081/app/ai/chat', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'access-token': accessToken
+                },
+                body: JSON.stringify({
+                    message: msg,
+                    memoryId: currentMemoryId // 2. 将生成的时间戳传入请求体
+                })
+            });
+
+            const reader = response.body.getReader();
+            const decoder = new TextDecoder();
+
+            // 清掉“AI正在思考...”的提示，准备显示真实内容
+            output.innerText = output.innerText.replace("AI正在思考...\n", "");
+
+            while (true) {
+                const {done, value} = await reader.read();
+                if (done) break;
+                // 解码并追加显示
+                const text = decoder.decode(value, {stream: true});
+                output.innerText += text;
+            }
+        } catch (e) {
+            output.innerText += "\n[Error]: " + e;
+        }
+    }
+</script>
+</body>
+</html>

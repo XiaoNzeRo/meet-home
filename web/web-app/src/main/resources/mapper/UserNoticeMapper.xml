@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.jxufe.nzy.lease.web.app.mapper.UserNoticeMapper">
+
+    <select id="pageNotice" resultType="com.jxufe.nzy.lease.web.app.vo.notice.UserNoticeVo">
+        SELECT
+            n.id,
+            n.type,
+            n.title,
+            n.content,
+            n.target_id,
+            n.post_id AS postId,
+            n.is_read,
+            n.create_time,
+            n.sender_id,
+            u.nickname AS senderNickname,
+            u.avatar_url AS senderAvatarUrl
+        FROM
+            user_notice n
+        LEFT JOIN user_info u ON n.sender_id = u.id
+        WHERE
+            n.user_id = #{userId}
+            AND n.is_deleted = 0
+        ORDER BY
+            n.is_read ASC,
+            n.create_time DESC
+    </select>
+
+</mapper>
+

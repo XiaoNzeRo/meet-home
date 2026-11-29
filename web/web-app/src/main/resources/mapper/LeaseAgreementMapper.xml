@@ -1,0 +1,85 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.jxufe.nzy.lease.web.app.mapper.LeaseAgreementMapper">
+
+    <resultMap id="AgreementItemVoMap" type="com.jxufe.nzy.lease.web.app.vo.agreement.AgreementItemVo"
+              autoMapping="true">
+           <id property="id" column="id"></id>
+           <collection property="roomGraphVoList" ofType="com.jxufe.nzy.lease.web.app.vo.graph.GraphVo"
+                        autoMapping="true">
+                  <result property="url" column="url"></result>
+                  <result property="name" column="name"></result>
+           </collection>
+    </resultMap>
+
+    <resultMap id="LeaseExpireReminderItemVoMap"
+              type="com.jxufe.nzy.lease.web.app.vo.agreement.LeaseExpireReminderItemVo">
+           <id property="leaseAgreementId" column="lease_agreement_id"></id>
+           <result property="userId" column="user_id"></result>
+           <result property="leaseEndDate" column="lease_end_date"></result>
+           <result property="apartmentName" column="apartment_name"></result>
+           <result property="roomNumber" column="room_number"></result>
+    </resultMap>
+
+    <select id="listItemByPhone" resultMap="AgreementItemVoMap">
+        select la.id,
+               la.lease_start_date,
+               la.lease_end_date,
+               la.rent,
+               la.status leaseStatus,
+               la.source_type,
+               ai.name apartment_name,
+               ri.room_number,
+               gi.name,
+               gi.url
+        from lease_agreement la
+                 left join apartment_info ai on ai.is_deleted = 0 and ai.id = la.apartment_id
+                 left join room_info ri on ri.is_deleted = 0 and ri.apartment_id = la.apartment_id
+                 left join graph_info gi on gi.is_deleted = 0 and gi.item_type = 2 and gi.item_id = ri.id
+        where la.is_deleted = 0
+          and la.phone = #{phone}
+    </select>
+    <select id="listItemByIdentificationNumber"
+            resultMap="AgreementItemVoMap">
+        select la.id,
+               la.lease_start_date,
+               la.lease_end_date,
+               la.rent,
+               la.status leaseStatus,
+               la.source_type,
+               ai.name apartmentName,
+               ri.room_number,
+               gi.name,
+               gi.url
+        from lease_agreement la
+                 left join apartment_info ai on ai.is_deleted = 0 and ai.id = la.apartment_id
+                 left join room_info ri on ri.is_deleted = 0 and ri.id = la.room_id
+                 left join graph_info gi on gi.is_deleted = 0 and gi.item_type = 2 and gi.item_id = ri.id
+        where la.is_deleted = 0
+          and la.identification_number = #{identificationNumber}
+    </select>
+
+    <select id="listExpireReminderCandidates" resultMap="LeaseExpireReminderItemVoMap">
+        select la.id as lease_agreement_id,
+               la.user_id,
+               la.lease_end_date,
+               ai.name apartment_name,
+               ri.room_number
+        from lease_agreement la
+                 left join apartment_info ai on ai.is_deleted = 0 and ai.id = la.apartment_id
+                 left join room_info ri on ri.is_deleted = 0 and ri.id = la.room_id
+                 left join lease_expire_reminder_record lerr
+                           on lerr.is_deleted = 0
+                               and lerr.lease_agreement_id = la.id
+                               and lerr.days_before = #{daysBefore}
+        where la.is_deleted = 0
+          and la.lease_end_date = #{targetDate}
+          and la.status in
+        <foreach collection="statusCodes" item="status" open="(" close=")" separator=",">
+            #{status}
+        </foreach>
+          and lerr.id is null
+    </select>
+</mapper>

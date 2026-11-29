@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.jxufe.nzy.lease.web.admin.mapper.LeaseTermMapper">
+
+    <select id="getListByRoomId" resultType="com.jxufe.nzy.lease.model.entity.LeaseTerm">
+        select id,
+               month_count,
+               unit
+        from lease_term lt
+        where lt.is_deleted = 0
+          and lt.id in (select rlt.lease_term_id
+                        from room_lease_term rlt
+                        where rlt.is_deleted = 0
+                          and rlt.room_id = #{id})
+
+    </select>
+</mapper>

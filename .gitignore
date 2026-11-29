@@ -1,0 +1,47 @@
+# 本机环境和应用配置
+.env
+.env.*
+!.env.example
+!/rentHouseH5/.env.development
+!/rentHouseH5/.env.production
+!/rentHouseAdmin/.env.development
+!/rentHouseAdmin/.env.production
+!/rentHouseAdmin/.env.test
+lease-local.properties
+application-local.yml
+application-local.yaml
+application-local.properties
+
+# 私钥和证书容器
+*.key
+*.pem
+*.p12
+*.pfx
+*.jks
+*.keystore
+
+# IDE、构建产物和临时文件
+.idea/
+.vscode/
+*.iml
+target/
+dist/
+node_modules/
+.tmp/
+logs/
+*.log
+*.class
+*.jar
+*.war
+
+# 本地运行数据
+/scripts/generate_apartments_and_rooms/seed_result_*.json
+/scripts/generate_apartments_and_rooms/captcha.png
+
+# 前端本地工具、临时配置和历史数据库导出
+.cursor/
+dist-ssr/
+coverage/
+vite.config.*.timestamp-*.mjs
+/rentHouseH5/doc/lease.sql
+/rentHouseH5/doc/lease-tiny.sql

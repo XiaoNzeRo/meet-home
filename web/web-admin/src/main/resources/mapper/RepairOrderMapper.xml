@@ -1,0 +1,115 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.jxufe.nzy.lease.web.admin.mapper.RepairOrderMapper">
+
+    <resultMap id="RepairOrderVoMap" type="com.jxufe.nzy.lease.web.admin.vo.repair.RepairOrderVo" autoMapping="true">
+        <id property="id" column="id"></id>
+        <result property="apartmentName" column="apartmentName"></result>
+        <result property="roomNumber" column="roomNumber"></result>
+        <result property="categoryName" column="categoryName"></result>
+    </resultMap>
+
+    <resultMap id="RepairOrderDetailVoMap" type="com.jxufe.nzy.lease.web.admin.vo.repair.RepairOrderDetailVo" autoMapping="true">
+        <id property="id" column="id"></id>
+        <result property="apartmentName" column="apartmentName"></result>
+        <result property="roomNumber" column="roomNumber"></result>
+        <result property="categoryName" column="categoryName"></result>
+    </resultMap>
+
+    <select id="pageRepairOrderVo" resultMap="RepairOrderVoMap">
+        SELECT
+            ro.id,
+            ro.user_id AS userId,
+            ro.lease_agreement_id AS leaseAgreementId,
+            ro.apartment_id AS apartmentId,
+            ai.name AS apartmentName,
+            ro.room_id AS roomId,
+            ri.room_number AS roomNumber,
+            ro.contact_name AS contactName,
+            ro.contact_phone AS contactPhone,
+            ro.category_id AS categoryId,
+            rc.name AS categoryName,
+            ro.description,
+            ro.preferred_visit_time AS preferredVisitTime,
+            ro.scheduled_time AS scheduledTime,
+            ro.status,
+            ro.audit_remark AS auditRemark,
+            ro.maintainer_name AS maintainerName,
+            ro.maintainer_phone AS maintainerPhone,
+            ro.finish_time AS finishTime,
+            ro.accept_time AS acceptTime,
+            ro.create_time AS createTime
+        FROM repair_order ro
+                 LEFT JOIN apartment_info ai ON ai.is_deleted = 0 AND ai.id = ro.apartment_id
+                 LEFT JOIN room_info ri ON ri.is_deleted = 0 AND ri.id = ro.room_id
+                 LEFT JOIN repair_category rc ON rc.is_deleted = 0 AND rc.id = ro.category_id
+        <where>
+            ro.is_deleted = 0
+            <if test="queryVo.provinceId != null">
+                AND ai.province_id = #{queryVo.provinceId}
+            </if>
+            <if test="queryVo.cityId != null">
+                AND ai.city_id = #{queryVo.cityId}
+            </if>
+            <if test="queryVo.districtId != null">
+                AND ai.district_id = #{queryVo.districtId}
+            </if>
+            <if test="queryVo.apartmentId != null">
+                AND ro.apartment_id = #{queryVo.apartmentId}
+            </if>
+            <if test="queryVo.roomNumber != null and queryVo.roomNumber != ''">
+                AND ri.room_number LIKE concat('%', #{queryVo.roomNumber}, '%')
+            </if>
+            <if test="queryVo.contactName != null and queryVo.contactName != ''">
+                AND ro.contact_name LIKE concat('%', #{queryVo.contactName}, '%')
+            </if>
+            <if test="queryVo.contactPhone != null and queryVo.contactPhone != ''">
+                AND ro.contact_phone LIKE concat('%', #{queryVo.contactPhone}, '%')
+            </if>
+            <if test="queryVo.status != null">
+                AND ro.status = #{queryVo.status}
+            </if>
+        </where>
+        ORDER BY ro.create_time DESC
+    </select>
+
+    <select id="getDetailById" resultMap="RepairOrderDetailVoMap">
+        SELECT
+            ro.id,
+            ro.user_id AS userId,
+            ro.lease_agreement_id AS leaseAgreementId,
+            ro.apartment_id AS apartmentId,
+            ai.name AS apartmentName,
+            ro.room_id AS roomId,
+            ri.room_number AS roomNumber,
+            ro.contact_name AS contactName,
+            ro.contact_phone AS contactPhone,
+            ro.category_id AS categoryId,
+            rc.name AS categoryName,
+            ro.description,
+            ro.preferred_visit_time AS preferredVisitTime,
+            ro.scheduled_time AS scheduledTime,
+            ro.status,
+            ro.audit_remark AS auditRemark,
+            ro.maintainer_name AS maintainerName,
+            ro.maintainer_phone AS maintainerPhone,
+            ro.finish_time AS finishTime,
+            ro.accept_time AS acceptTime,
+            ro.create_time AS createTime
+        FROM repair_order ro
+                 LEFT JOIN apartment_info ai ON ai.is_deleted = 0 AND ai.id = ro.apartment_id
+                 LEFT JOIN room_info ri ON ri.is_deleted = 0 AND ri.id = ro.room_id
+                 LEFT JOIN repair_category rc ON rc.is_deleted = 0 AND rc.id = ro.category_id
+        WHERE ro.is_deleted = 0
+          AND ro.id = #{id}
+    </select>
+
+    <select id="countByCategoryId" resultType="java.lang.Long">
+        SELECT COUNT(1)
+        FROM repair_order
+        WHERE is_deleted = 0
+          AND category_id = #{categoryId}
+    </select>
+</mapper>

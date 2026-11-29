@@ -1,0 +1,67 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.jxufe.nzy.lease.web.admin.mapper.ApartmentInfoMapper">
+
+    <select id="pageItem" resultType="com.jxufe.nzy.lease.web.admin.vo.apartment.ApartmentItemVo">
+        select apartment_info_form.id,
+               apartment_info_form.name,
+               apartment_info_form.introduction,
+               apartment_info_form.district_id,
+               apartment_info_form.district_name,
+               apartment_info_form.city_id,
+               apartment_info_form.city_name,
+               apartment_info_form.province_id,
+               apartment_info_form.province_name,
+               apartment_info_form.address_detail,
+               apartment_info_form.latitude,
+               apartment_info_form.longitude,
+               apartment_info_form.phone,
+               apartment_info_form.is_release,
+               room_count_form.cnt totalRoomCount,
+               ifnull(room_count_form.cnt, 0) - ifnull(checkin_count_form.cnt, 0) freeRoomCount
+        from (select id,
+                     name,
+                     introduction,
+                     district_id,
+                     district_name,
+                     city_id,
+                     city_name,
+                     province_id,
+                     province_name,
+                     address_detail,
+                     latitude,
+                     longitude,
+                     phone,
+                     is_release
+              from apartment_info
+            <where>
+                is_deleted = 0
+                <if test="queryVo.provinceId != null">
+                    and province_id = #{queryVo.provinceId}
+                </if>
+                <if test="queryVo.cityId != null">
+                    and city_id = #{queryVo.cityId}
+                </if>
+                <if test="queryVo.districtId != null">
+                    and district_id = #{queryVo.districtId}
+                </if>
+            </where>
+            ) apartment_info_form
+                 left join (select apartment_id,
+                                   count(*) cnt
+                            from room_info
+                            where is_deleted = 0
+                              and is_release = 1
+                            group by apartment_id) room_count_form
+                           on apartment_info_form.id = room_count_form.apartment_id
+                 left join (select apartment_id,
+                                   count(*) cnt
+                            from lease_agreement
+                            where is_deleted = 0
+                              and status in (2, 5, 7, 9)
+                            group by apartment_id) checkin_count_form
+                           on room_count_form.apartment_id = checkin_count_form.apartment_id
+    </select>
+</mapper>
